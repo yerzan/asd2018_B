@@ -198,49 +198,406 @@
 <script>
     // Baza pytań (wszystkie 36 z Twoich zdjęć)
     const questions = [
-    // --- W1 ---
-    { cat:"W1", q:"Jeśli C(n)=2n+1, a algorytm używa stałej liczby zmiennych, to złożoność pamięciowa wynosi:", options:["Θ(1)","Θ(n)","Θ(n²)","Θ(n³)"], correct:0 },
-    { cat:"W1", q:"Która trójka określeń dotyczy wyłącznie klas złożoności obliczeniowej?", options:["wyszukujący, liniowy, kwadratowy","zachłanny, NP-trudny, logarytmiczny","NP-zupełny, wykładniczy, szybki","kwadratowy, wykładniczy, NP-trudny"], correct:3 },
-    { cat:"W1", q:"Klasa problemów, do których każdy problem z NP redukuje się w czasie wielomianowym i nie jest znane rozwiązanie wielomianowe:", options:["P","NP","NP-trudne","NP-zupełne"], correct:2 },
-    { cat:"W1", q:"Poprawne uszeregowanie efektywności:", options:["wykładniczy, wielomianowy, liniowy, kwadratowy","logarytmiczny, kwadratowy, wykładniczy","liniowy, NP-trudny, kwadratowy","liniowy, logarytmiczny, kwadratowy"], correct:1 },
-    { cat:"W1", q:"Który zestaw inkluzji jest w pełni poprawny?", options:["NP⊂P ...","P⊂NP ...","P⊂NP, NP-zupełne⊂NP-trudne ...","P⊂NP-SPACE ..."], correct:3 },
-    { cat:"W1", q:"Którego równania nie można traktować jako rekurencji prostej?", options:["tylko R1","tylko R3","R2 i R3","żadne"], correct:0 },
-    { cat:"W1", q:"Który algorytm przeszukiwania ma większą złożoność: liniowy czy binarny rozgałęziony?", options:["A1 na pewno","A2 na pewno","mogą mieć taką samą","nie można porównać"], correct:0 },
-    { cat:"W1", q:"Algorytm ma wykładniczą złożoność pamięciową. Co zrobić dla dużych danych?", options:["uruchomić","dokupić RAM","więcej rdzeni","stworzyć algorytm o niższej złożoności"], correct:3 },
-    { cat:"W1", q:"Czy jeśli weryfikacja działa w pamięci wielomianowej, to istnieje algorytm rozwiązujący w pamięci wielomianowej?", options:["tak – tw. Cooka","nie","tak – tw. Savitcha","trudno powiedzieć"], correct:2 },
+    // ---------- W1 ----------
+    {
+        cat:"W1",
+        q:"Jeśli funkcja kosztu czasowego algorytmu iteracyjnego ma postać C(n)=2n+1 (gdzie n to rozmiar zadania), a algorytm wykorzystuje stałą liczbę zmiennych (np. 8), to złożoność pamięciowa algorytmu wynosi:",
+        options:["Θ(1)","Θ(n)","Θ(n²)","Θ(n³)"],
+        correct:0
+    },
+    {
+        cat:"W1",
+        q:"Która trójka poniższych określeń dotyczy wyłącznie klas złożoności obliczeniowej algorytmów?",
+        options:[
+            "wyszukujący, liniowy, kwadratowy",
+            "zachłanny, NP-trudny, logarytmiczny",
+            "NP-zupełny, wykładniczy, szybki",
+            "kwadratowy, wykładniczy, NP-trudny"
+        ],
+        correct:3
+    },
+    {
+        cat:"W1",
+        q:"Klasa problemów, dla których nie jest znany algorytm wielomianowy, ale każdy problem z NP można do nich zredukować w czasie wielomianowym, to:",
+        options:[
+            "klasa P",
+            "klasa NP",
+            "klasa problemów NP-trudnych",
+            "klasa problemów NP-zupełnych"
+        ],
+        correct:2
+    },
+    {
+        cat:"W1",
+        q:"Które uszeregowanie klas złożoności od najbardziej do najmniej efektywnych czasowo jest poprawne?",
+        options:[
+            "wykładniczy, wielomianowy, liniowy, kwadratowy",
+            "logarytmiczny, kwadratowy, wykładniczy",
+            "liniowy, NP-trudny, kwadratowy",
+            "liniowy, logarytmiczny, kwadratowy"
+        ],
+        correct:1
+    },
+    {
+        cat:"W1",
+        q:"Który zestaw inkluzji klas złożoności jest w pełni poprawny?",
+        options:[
+            "NP ⊂ P, NP-zupełne ⊂ NP, NP-SPACE ⊂ P-SPACE",
+            "P ⊂ NP, NP ⊂ NP-zupełne, P-SPACE ⊂ NP-SPACE",
+            "P ⊂ NP, NP-zupełne ⊂ NP-trudne, NP ⊂ P-SPACE",
+            "P ⊂ NP-SPACE, NP-zupełne ⊂ P-SPACE, NP-zupełne ⊂ NP"
+        ],
+        correct:3
+    },
+    {
+        cat:"W1",
+        q:"Którego z poniższych równań nie można traktować jako reprezentacji złożoności algorytmu z rekurencją prostą?\n\nR1: C(n)=2·C(n/2)+3 dla n>1\nR2: f(n)=f(n−1)+2n−1 dla n>1\nR3: C(n)=C(n/2)+2 dla n>1",
+        options:[
+            "tylko równanie R1",
+            "tylko równanie R3",
+            "równania R2 i R3",
+            "żadne – wszystkie są rekurencją prostą"
+        ],
+        correct:0
+    },
+    {
+        cat:"W1",
+        q:"Algorytm A1 przeszukuje tablicę liniowo, a algorytm A2 używa rekurencyjnego podziału binarnego. Który ma większą złożoność czasową?",
+        options:[
+            "na pewno algorytm A1",
+            "na pewno algorytm A2",
+            "mogą mieć taką samą złożoność",
+            "nie można porównać"
+        ],
+        correct:0
+    },
+    {
+        cat:"W1",
+        q:"Jeśli algorytm ma wykładniczą złożoność pamięciową, co należy zrobić, aby rozwiązywać duże problemy?",
+        options:[
+            "zaimplementować i uruchomić algorytm",
+            "dokupić więcej pamięci RAM",
+            "użyć więcej rdzeni",
+            "wymyślić algorytm o mniejszej złożoności pamięciowej"
+        ],
+        correct:3
+    },
+    {
+        cat:"W1",
+        q:"Jeśli istnieje algorytm weryfikujący rozwiązanie w pamięci wielomianowej, czy istnieje algorytm rozwiązujący problem w pamięci wielomianowej?",
+        options:[
+            "tak, mówi o tym twierdzenie Cooka",
+            "nie",
+            "tak, mówi o tym twierdzenie Savitcha",
+            "trudno powiedzieć"
+        ],
+        correct:2
+    },
+    
+        // ---------- W2 ----------
+    {
+        cat:"W2",
+        q:"Podaj rzędy złożoności operacji: wstawiania do tablicy dynamicznej, wyszukiwania w tablicy mieszającej oraz usuwania z drzewa binarnego:",
+        options:[
+            "Θ(n), Θ(log n), Θ(log n)",
+            "Θ(n²), Θ(n), Θ(n)",
+            "Θ(1), Θ(1), Θ(log n)",
+            "Θ(1), Θ(1), Θ(n)"
+        ],
+        correct:2
+    },
+    {
+        cat:"W2",
+        q:"Strukturą naturalną do implementacji abstrakcyjnej listy jest:",
+        options:[
+            "tablica dynamiczna",
+            "lista powiązana",
+            "drzewo binarne",
+            "tablica mieszająca"
+        ],
+        correct:1
+    },
+    {
+        cat:"W2",
+        q:"Metoda reprezentacji grafu polegająca na budowie list sąsiadów każdego wierzchołka to:",
+        options:[
+            "metoda sąsiadów",
+            "metoda macierzy sąsiedztwa",
+            "metoda listy sąsiedztwa",
+            "żadna z wymienionych"
+        ],
+        correct:2
+    },
+    {
+        cat:"W2",
+        q:"Która implementacja zbioru ma najszybszą operację usuwania elementu?",
+        options:[
+            "tablica dynamiczna",
+            "uporządkowana tablica dynamiczna",
+            "drzewo binarne",
+            "tablica mieszająca"
+        ],
+        correct:3
+    },
+    {
+        cat:"W2",
+        q:"Która implementacja listy pozwala najszybciej wstawiać elementy?",
+        options:[
+            "tablica dynamiczna",
+            "uporządkowana tablica dynamiczna",
+            "lista powiązana",
+            "uporządkowana lista powiązana"
+        ],
+        correct:2
+    },
+    {
+        cat:"W2",
+        q:"Która implementacja listy ma najszybsze wyszukiwanie elementów?",
+        options:[
+            "tablica dynamiczna",
+            "uporządkowana tablica dynamiczna",
+            "lista powiązana",
+            "uporządkowana lista powiązana"
+        ],
+        correct:1
+    },
+    {
+        cat:"W2",
+        q:"Potrzebna struktura z szybkim wyszukiwaniem i oszczędnością pamięci, szybkość wstawiania i usuwania nie jest istotna. Co wybrać?",
+        options:[
+            "tablica dynamiczna",
+            "lista powiązana",
+            "tablica mieszająca",
+            "drzewo binarne"
+        ],
+        correct:0
+    },
+    {
+        cat:"W2",
+        q:"Potrzebna struktura z szybkim wstawianiem i uporządkowaniem elementów, reszta nieistotna:",
+        options:[
+            "uporządkowana tablica dynamiczna",
+            "uporządkowana lista powiązana",
+            "tablica mieszająca",
+            "drzewo binarne"
+        ],
+        correct:1
+    },
+    {
+        cat:"W2",
+        q:"Potrzebne szybkie wstawianie i wyszukiwanie, reszta nieistotna:",
+        options:[
+            "tablica dynamiczna",
+            "lista powiązana",
+            "tablica mieszająca",
+            "drzewo binarne"
+        ],
+        correct:2
+    },
 
-    // --- W2 ---
-    { cat:"W2", q:"Wstawianie do tablicy dynamicznej, wyszukiwanie w tablicy mieszającej, usuwanie z drzewa:", options:["Θ(n), Θ(log n), Θ(log n)","Θ(n²), Θ(n), Θ(n)","Θ(1), Θ(1), Θ(log n)","Θ(1), Θ(1), Θ(n)"], correct:2 },
-    { cat:"W2", q:"Naturalna implementacja listy:", options:["tablica dynamiczna","lista powiązana","drzewo binarne","tablica mieszająca"], correct:1 },
-    { cat:"W2", q:"Reprezentacja grafu przez listy sąsiadów:", options:["metoda sąsiadów","macierz sąsiedztwa","lista sąsiedztwa","żadna"], correct:2 },
-    { cat:"W2", q:"Najszybsze usuwanie elementu:", options:["tablica dynamiczna","uporządkowana tablica","drzewo binarne","tablica mieszająca"], correct:3 },
-    { cat:"W2", q:"Najszybsze wstawianie:", options:["tablica dynamiczna","uporządkowana tablica","lista powiązana","uporządkowana lista"], correct:2 },
-    { cat:"W2", q:"Najszybsze wyszukiwanie:", options:["tablica dynamiczna","uporządkowana tablica","lista powiązana","uporządkowana lista"], correct:1 },
-    { cat:"W2", q:"Szybkie wyszukiwanie + oszczędność pamięci:", options:["tablica","lista","hash","drzewo"], correct:0 },
-    { cat:"W2", q:"Szybkie wstawianie + uporządkowanie:", options:["tablica uporządkowana","lista uporządkowana","hash","drzewo"], correct:1 },
-    { cat:"W2", q:"Szybkie wstawianie i wyszukiwanie:", options:["tablica","lista","hash","drzewo"], correct:2 },
+    // ---------- W3 ----------
+    {
+        cat:"W3",
+        q:"Która z poniższych metod konstrukcji algorytmów jest metodą dokładną?",
+        options:[
+            "metoda brutalnej siły",
+            "metoda wspinaczkowa",
+            "metoda Monte Carlo",
+            "programowanie dynamiczne"
+        ],
+        correct:0
+    },
+    {
+        cat:"W3",
+        q:"Metoda sortowania polegająca na wyborze elementu osiowego i rekurencyjnym sortowaniu części to:",
+        options:[
+            "sortowanie przez wybór",
+            "sortowanie przez wstawianie",
+            "szybkie sortowanie",
+            "sortowanie przez scalanie"
+        ],
+        correct:2
+    },
+    {
+        cat:"W3",
+        q:"Przeszukiwanie grafu polegające na sięganiu jak najdalej i cofaniu się to:",
+        options:[
+            "BFS",
+            "DFS",
+            "programowanie dynamiczne",
+            "żadna z metod"
+        ],
+        correct:1
+    },
+    {
+        cat:"W3",
+        q:"Dolne ograniczenie złożoności sortowania przez porównania wynosi:",
+        options:[
+            "Ω(log n)",
+            "O(n log n)",
+            "Ω(n log n)",
+            "O(n)"
+        ],
+        correct:2
+    },
+    {
+        cat:"W3",
+        q:"Które stwierdzenie jest prawdziwe?",
+        options:[
+            "programowanie dynamiczne zawsze szybsze",
+            "brutalna siła daje pewność znalezienia optimum",
+            "Monte Carlo wolniejsze od nawrotów",
+            "błądzenie losowe nigdy nie daje optimum"
+        ],
+        correct:1
+    },
+    {
+        cat:"W3",
+        q:"Która metoda przeszukiwania grafu jest efektywniejsza czasowo: BFS czy DFS?",
+        options:[
+            "BFS",
+            "DFS",
+            "obie tak samo efektywne",
+            "zależy od reprezentacji grafu"
+        ],
+        correct:2
+    },
+    {
+        cat:"W3",
+        q:"Dla małej przestrzeni stanów i potrzeby dokładnego rozwiązania stosujemy:",
+        options:[
+            "programowanie dynamiczne",
+            "Monte Carlo",
+            "przeszukiwanie z nawrotami",
+            "algorytm zachłanny"
+        ],
+        correct:2
+    },
+    {
+        cat:"W3",
+        q:"Dla bardzo dużego problemu plecakowego można efektywnie użyć:",
+        options:[
+            "programowania dynamicznego",
+            "Monte Carlo",
+            "nawrotów",
+            "algorytmu zachłannego"
+        ],
+        correct:1
+    },
+    {
+        cat:"W3",
+        q:"Najprostsza i efektywna metoda rozwiązania problemu wydawania reszty:",
+        options:[
+            "Monte Carlo",
+            "nawroty",
+            "algorytm zachłanny",
+            "żadna z powyższych"
+        ],
+        correct:2
+    },
 
-    // --- W3 ---
-    { cat:"W3", q:"Metoda dokładna:", options:["brutalna siła","wspinaczkowa","Monte Carlo","programowanie dynamiczne"], correct:0 },
-    { cat:"W3", q:"Sortowanie przez wybór osi i podział:", options:["wybór","wstawianie","szybkie","scalanie"], correct:2 },
-    { cat:"W3", q:"Przeszukiwanie z cofaniem:", options:["BFS","DFS","programowanie dynamiczne","żadne"], correct:1 },
-    { cat:"W3", q:"Dolne ograniczenie sortowania:", options:["Ω(log n)","O(n log n)","Ω(n log n)","O(n)"], correct:2 },
-    { cat:"W3", q:"Które stwierdzenie prawdziwe?", options:["dynamik szybszy","brute force daje pewność","Monte Carlo wolniejsze","błądzenie nigdy nie daje optimum"], correct:1 },
-    { cat:"W3", q:"DFS vs BFS efektywność:", options:["BFS","DFS","takie same","zależy"], correct:2 },
-    { cat:"W3", q:"Mała przestrzeń stanów, potrzebne rozwiązanie dokładne:", options:["dynamik","Monte Carlo","nawroty","zachłanny"], correct:2 },
-    { cat:"W3", q:"Problem plecakowy duży:", options:["dynamik","Monte Carlo","nawroty","zachłanny"], correct:1 },
-    { cat:"W3", q:"Wydawanie reszty:", options:["Monte Carlo","nawroty","zachłanny","żadne"], correct:2 },
+    // ---------- W4 ----------
+    {
+        cat:"W4",
+        q:"Której własności nie trzeba dowodzić dla poprawności algorytmu?",
+        options:[
+            "symetrii danych",
+            "częściowej poprawności",
+            "określoności",
+            "stopu"
+        ],
+        correct:0
+    },
+    {
+        cat:"W4",
+        q:"Warunek opisujący poprawne dane wejściowe to:",
+        options:[
+            "warunek rozpoczęcia",
+            "warunek początkowy",
+            "warunek końcowy",
+            "warunek określoności"
+        ],
+        correct:1
+    },
+    {
+        cat:"W4",
+        q:"Własność mówiąca, że operacje są dobrze określone:",
+        options:[
+            "własność początkowa",
+            "własność określoności",
+            "własność stopu",
+            "własność poprawności"
+        ],
+        correct:1
+    },
+    {
+        cat:"W4",
+        q:"Metoda dowodu stopu przez policzenie iteracji pętli:",
+        options:[
+            "metoda liczników iteracji",
+            "metoda malejących wielkości",
+            "metoda niezmienników",
+            "żadna"
+        ],
+        correct:0
+    },
+    {
+        cat:"W4",
+        q:"Operacje zagrażające określoności:",
+        options:[
+            "logarytmowanie, mnożenie, dodawanie",
+            "mnożenie, dzielenie, pierwiastkowanie",
+            "pierwiastek, dzielenie, logarytm",
+            "dodawanie, odejmowanie, mnożenie"
+        ],
+        correct:2
+    },
+    {
+        cat:"W4",
+        q:"Dowód częściowej poprawności metodą niezmienników polega na:",
+        options:[
+            "indukcji względem iteracji",
+            "sprawdzaniu wybranych miejsc",
+            "porównaniu wyników",
+            "żadne z powyższych"
+        ],
+        correct:0
+    },
+    {
+        cat:"W4",
+        q:"Program zamiast sumy policzył iloczyn. Nie sprawdzono:",
+        options:[
+            "częściowej poprawności",
+            "stopu",
+            "określoności",
+            "żadnej"
+        ],
+        correct:0
+    },
+    {
+        cat:"W4",
+        q:"Program próbował liczyć pierwiastek z liczby ujemnej. Nie sprawdzono:",
+        options:[
+            "częściowej poprawności",
+            "stopu",
+            "określoności",
+            "żadnej"
+        ],
+        correct:2
+    },
+    {
+        cat:"W4",
+        q:"Program się zawiesił przy obliczaniu sumy. Nie sprawdzono:",
+        options:[
+            "częściowej poprawności",
+            "stopu",
+            "określoności",
+            "żadnej"
+        ],
+        correct:1
+    }
 
-    // --- W4 ---
-    { cat:"W4", q:"Której własności nie trzeba dowodzić?", options:["symetrii","częściowej poprawności","określoności","stopu"], correct:0 },
-    { cat:"W4", q:"Warunek poprawnych danych wejściowych:", options:["rozpoczęcia","początkowy","końcowy","określoności"], correct:1 },
-    { cat:"W4", q:"Operacje zawsze dobrze określone:", options:["początkowa","określoności","stopu","poprawności"], correct:1 },
-    { cat:"W4", q:"Dowód stopu przez liczbę iteracji:", options:["liczników iteracji","malejących wielkości","niezmienników","żadna"], correct:0 },
-    { cat:"W4", q:"Operacje zagrażające określoności:", options:["log, mnożenie, dodawanie","mnożenie, dzielenie, pierwiastek","pierwiastek, dzielenie, log","dodawanie, odejmowanie, mnożenie"], correct:2 },
-    { cat:"W4", q:"Dowód poprawności przez niezmienniki:", options:["indukcja iteracji","sprawdzanie miejsc","porównanie wyników","żadne"], correct:0 },
-    { cat:"W4", q:"Program policzył iloczyn zamiast sumy:", options:["częściowej poprawności","stopu","określoności","żadnej"], correct:0 },
-    { cat:"W4", q:"Pierwiastek z liczby ujemnej:", options:["częściowej poprawności","stopu","określoności","żadnej"], correct:2 },
-    { cat:"W4", q:"Program się zawiesił:", options:["częściowej poprawności","stopu","określoności","żadnej"], correct:1 }
+
 ];
 
 
