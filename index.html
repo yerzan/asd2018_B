@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egzamin Algorytmy - Symulator</title>
+    <style>
+        body {
+            background-color: #131314;
+            color: #e3e3e3;
+            font-family: 'Google Sans', Roboto, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        /* Pasek postępu i nagłówek */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            font-size: 14px;
+            color: #9aa0a6;
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 4px;
+            background-color: #303134;
+            border-radius: 2px;
+            margin-right: 20px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #8ab4f8;
+            width: 0%;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .score-badge {
+            background-color: #1e1f20;
+            padding: 4px 12px;
+            border-radius: 16px;
+            display: flex;
+            gap: 10px;
+            font-weight: bold;
+        }
+        .score-correct { color: #81c995; }
+        .score-wrong { color: #f28b82; }
+
+        /* Pytanie */
+        .question-text {
+            font-size: 20px;
+            line-height: 1.5;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .category-label {
+            color: #8ab4f8;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Odpowiedzi */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #1e1f20;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 16px 24px;
+            color: #e3e3e3;
+            text-align: left;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover {
+            background-color: #303134;
+        }
+
+        .option-letter {
+            font-weight: bold;
+            margin-right: 16px;
+            color: #9aa0a6;
+        }
+
+        /* Stany odpowiedzi */
+        .option-btn.correct {
+            background-color: #132a1c; /* Ciemny zielony */
+            border-color: #81c995;
+            color: #81c995;
+        }
+        
+        .option-btn.wrong {
+            background-color: #3c1e1e; /* Ciemny czerwony */
+            border-color: #f28b82;
+            color: #f28b82;
+        }
+        
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Przycisk Dalej */
+        .next-btn-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .next-btn {
+            background-color: #8ab4f8;
+            color: #202124;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            display: none; /* Ukryty dopóki nie odpowiesz */
+        }
+
+        .next-btn:hover {
+            background-color: #aecbfa;
+        }
+
+        /* Ekran końcowy */
+        .results {
+            text-align: center;
+            display: none;
+        }
+        .results h1 { font-size: 32px; margin-bottom: 20px; }
+        .result-item { margin: 10px 0; font-size: 18px; color: #9aa0a6; }
+        .pass { color: #81c995; font-weight: bold; }
+        .fail { color: #f28b82; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-container">
+    <div class="header">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        <div id="counter">1 / 36</div>
+        <div class="score-badge" style="margin-left: 15px;">
+            <span class="score-wrong">✕ <span id="wrong-count">0</span></span>
+            <span class="score-correct">✔ <span id="correct-count">0</span></span>
+        </div>
+    </div>
+
+    <span class="category-label" id="category-label">Efekt W1 - Podstawy</span>
+    <div class="question-text" id="question-text">
+        Ładowanie pytania...
+    </div>
+
+    <div class="options-grid" id="options-container">
+        </div>
+
+    <div class="next-btn-container">
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Dalej</button>
+    </div>
+</div>
+
+<div class="container results" id="results-screen">
+    <h1>Wyniki Egzaminu</h1>
+    <div id="results-details"></div>
+    <button class="next-btn" style="display:inline-block; margin-top:20px;" onclick="location.reload()">Spróbuj ponownie</button>
+</div>
+
+<script>
+    // Baza pytań (wszystkie 36 z Twoich zdjęć)
+    const questions = [
+    // ---------- W1 ----------
+    {
+        cat:"W1",
+        q:"Jeśli funkcja kosztu czasowego algorytmu iteracyjnego ma postać C(n)=2n+1 (gdzie n to rozmiar zadania), a algorytm wykorzystuje stałą liczbę zmiennych (np. 8), to złożoność pamięciowa algorytmu wynosi:",
+        options:["Θ(1)","Θ(n)","Θ(n²)","Θ(n³)"],
+        correct:0
+    },
+    {
+        cat:"W1",
+        q:"Która trójka poniższych określeń dotyczy wyłącznie klas złożoności obliczeniowej algorytmów?",
+        options:[
+            "wyszukujący, liniowy, kwadratowy",
+            "zachłanny, NP-trudny, logarytmiczny",
+            "NP-zupełny, wykładniczy, szybki",
+            "kwadratowy, wykładniczy, NP-trudny"
+        ],
+        correct:3
+    },
+    {
+        cat:"W1",
+        q:"Klasa problemów, dla których nie jest znany algorytm wielomianowy, ale każdy problem z NP można do nich zredukować w czasie wielomianowym, to:",
+        options:[
+            "klasa P",
+            "klasa NP",
+            "klasa problemów NP-trudnych",
+            "klasa problemów NP-zupełnych"
+        ],
+        correct:2
+    },
+    {
+        cat:"W1",
+        q:"Które uszeregowanie klas złożoności od najbardziej do najmniej efektywnych czasowo jest poprawne?",
+        options:[
+            "wykładniczy, wielomianowy, liniowy, kwadratowy",
+            "logarytmiczny, kwadratowy, wykładniczy",
+            "liniowy, NP-trudny, kwadratowy",
+            "liniowy, logarytmiczny, kwadratowy"
+        ],
+        correct:1
+    },
+    {
+        cat:"W1",
+        q:"Który zestaw inkluzji klas złożoności jest w pełni poprawny?",
+        options:[
+            "NP ⊂ P, NP-zupełne ⊂ NP, NP-SPACE ⊂ P-SPACE",
+            "P ⊂ NP, NP ⊂ NP-zupełne, P-SPACE ⊂ NP-SPACE",
+            "P ⊂ NP, NP-zupełne ⊂ NP-trudne, NP ⊂ P-SPACE",
+            "P ⊂ NP-SPACE, NP-zupełne ⊂ P-SPACE, NP-zupełne ⊂ NP"
+        ],
+        correct:3
+    },
+    {
+        cat:"W1",
+        q:"Którego z poniższych równań nie można traktować jako reprezentacji złożoności algorytmu z rekurencją prostą?\n\nR1: C(n)=2·C(n/2)+3 dla n>1\nR2: f(n)=f(n−1)+2n−1 dla n>1\nR3: C(n)=C(n/2)+2 dla n>1",
+        options:[
+            "tylko równanie R1",
+            "tylko równanie R3",
+            "równania R2 i R3",
+            "żadne – wszystkie są rekurencją prostą"
+        ],
+        correct:0
+    },
+    {
+        cat:"W1",
+        q:"Algorytm A1 przeszukuje tablicę liniowo, a algorytm A2 używa rekurencyjnego podziału binarnego. Który ma większą złożoność czasową?",
+        options:[
+            "na pewno algorytm A1",
+            "na pewno algorytm A2",
+            "mogą mieć taką samą złożoność",
+            "nie można porównać"
+        ],
+        correct:0
+    },
+    {
+        cat:"W1",
+        q:"Jeśli algorytm ma wykładniczą złożoność pamięciową, co należy zrobić, aby rozwiązywać duże problemy?",
+        options:[
+            "zaimplementować i uruchomić algorytm",
+            "dokupić więcej pamięci RAM",
+            "użyć więcej rdzeni",
+            "wymyślić algorytm o mniejszej złożoności pamięciowej"
+        ],
+        correct:3
+    },
+    {
+        cat:"W1",
+        q:"Jeśli istnieje algorytm weryfikujący rozwiązanie w pamięci wielomianowej, czy istnieje algorytm rozwiązujący problem w pamięci wielomianowej?",
+        options:[
+            "tak, mówi o tym twierdzenie Cooka",
+            "nie",
+            "tak, mówi o tym twierdzenie Savitcha",
+            "trudno powiedzieć"
+        ],
+        correct:2
+    },
+    
+        // ---------- W2 ----------
+    {
+        cat:"W2",
+        q:"Podaj rzędy złożoności operacji: wstawiania do tablicy dynamicznej, wyszukiwania w tablicy mieszającej oraz usuwania z drzewa binarnego:",
+        options:[
+            "Θ(n), Θ(log n), Θ(log n)",
+            "Θ(n²), Θ(n), Θ(n)",
+            "Θ(1), Θ(1), Θ(log n)",
+            "Θ(1), Θ(1), Θ(n)"
+        ],
+        correct:2
+    },
+    {
+        cat:"W2",
+        q:"Strukturą naturalną do implementacji abstrakcyjnej listy jest:",
+        options:[
+            "tablica dynamiczna",
+            "lista powiązana",
+            "drzewo binarne",
+            "tablica mieszająca"
+        ],
+        correct:1
+    },
+    {
+        cat:"W2",
+        q:"Metoda reprezentacji grafu polegająca na budowie list sąsiadów każdego wierzchołka to:",
+        options:[
+            "metoda sąsiadów",
+            "metoda macierzy sąsiedztwa",
+            "metoda listy sąsiedztwa",
+            "żadna z wymienionych"
+        ],
+        correct:2
+    },
+    {
+        cat:"W2",
+        q:"Która implementacja zbioru ma najszybszą operację usuwania elementu?",
+        options:[
+            "tablica dynamiczna",
+            "uporządkowana tablica dynamiczna",
+            "drzewo binarne",
+            "tablica mieszająca"
+        ],
+        correct:3
+    },
+    {
+        cat:"W2",
+        q:"Która implementacja listy pozwala najszybciej wstawiać elementy?",
+        options:[
+            "tablica dynamiczna",
+            "uporządkowana tablica dynamiczna",
+            "lista powiązana",
+            "uporządkowana lista powiązana"
+        ],
+        correct:2
+    },
+    {
+        cat:"W2",
+        q:"Która implementacja listy ma najszybsze wyszukiwanie elementów?",
+        options:[
+            "tablica dynamiczna",
+            "uporządkowana tablica dynamiczna",
+            "lista powiązana",
+            "uporządkowana lista powiązana"
+        ],
+        correct:1
+    },
+    {
+        cat:"W2",
+        q:"Potrzebna struktura z szybkim wyszukiwaniem i oszczędnością pamięci, szybkość wstawiania i usuwania nie jest istotna. Co wybrać?",
+        options:[
+            "tablica dynamiczna",
+            "lista powiązana",
+            "tablica mieszająca",
+            "drzewo binarne"
+        ],
+        correct:0
+    },
+    {
+        cat:"W2",
+        q:"Potrzebna struktura z szybkim wstawianiem i uporządkowaniem elementów, reszta nieistotna:",
+        options:[
+            "uporządkowana tablica dynamiczna",
+            "uporządkowana lista powiązana",
+            "tablica mieszająca",
+            "drzewo binarne"
+        ],
+        correct:1
+    },
+    {
+        cat:"W2",
+        q:"Potrzebne szybkie wstawianie i wyszukiwanie, reszta nieistotna:",
+        options:[
+            "tablica dynamiczna",
+            "lista powiązana",
+            "tablica mieszająca",
+            "drzewo binarne"
+        ],
+        correct:2
+    },
+
+    // ---------- W3 ----------
+    {
+        cat:"W3",
+        q:"Która z poniższych metod konstrukcji algorytmów jest metodą dokładną?",
+        options:[
+            "metoda brutalnej siły",
+            "metoda wspinaczkowa",
+            "metoda Monte Carlo",
+            "programowanie dynamiczne"
+        ],
+        correct:0
+    },
+    {
+        cat:"W3",
+        q:"Metoda sortowania polegająca na wyborze elementu osiowego i rekurencyjnym sortowaniu części to:",
+        options:[
+            "sortowanie przez wybór",
+            "sortowanie przez wstawianie",
+            "szybkie sortowanie",
+            "sortowanie przez scalanie"
+        ],
+        correct:2
+    },
+    {
+        cat:"W3",
+        q:"Przeszukiwanie grafu polegające na sięganiu jak najdalej i cofaniu się to:",
+        options:[
+            "BFS",
+            "DFS",
+            "programowanie dynamiczne",
+            "żadna z metod"
+        ],
+        correct:1
+    },
+    {
+        cat:"W3",
+        q:"Dolne ograniczenie złożoności sortowania przez porównania wynosi:",
+        options:[
+            "Ω(log n)",
+            "O(n log n)",
+            "Ω(n log n)",
+            "O(n)"
+        ],
+        correct:2
+    },
+    {
+        cat:"W3",
+        q:"Które stwierdzenie jest prawdziwe?",
+        options:[
+            "programowanie dynamiczne zawsze szybsze",
+            "brutalna siła daje pewność znalezienia optimum",
+            "Monte Carlo wolniejsze od nawrotów",
+            "błądzenie losowe nigdy nie daje optimum"
+        ],
+        correct:1
+    },
+    {
+        cat:"W3",
+        q:"Która metoda przeszukiwania grafu jest efektywniejsza czasowo: BFS czy DFS?",
+        options:[
+            "BFS",
+            "DFS",
+            "obie tak samo efektywne",
+            "zależy od reprezentacji grafu"
+        ],
+        correct:2
+    },
+    {
+        cat:"W3",
+        q:"Dla małej przestrzeni stanów i potrzeby dokładnego rozwiązania stosujemy:",
+        options:[
+            "programowanie dynamiczne",
+            "Monte Carlo",
+            "przeszukiwanie z nawrotami",
+            "algorytm zachłanny"
+        ],
+        correct:2
+    },
+    {
+        cat:"W3",
+        q:"Dla bardzo dużego problemu plecakowego można efektywnie użyć:",
+        options:[
+            "programowania dynamicznego",
+            "Monte Carlo",
+            "nawrotów",
+            "algorytmu zachłannego"
+        ],
+        correct:1
+    },
+    {
+        cat:"W3",
+        q:"Najprostsza i efektywna metoda rozwiązania problemu wydawania reszty:",
+        options:[
+            "Monte Carlo",
+            "nawroty",
+            "algorytm zachłanny",
+            "żadna z powyższych"
+        ],
+        correct:2
+    },
+
+    // ---------- W4 ----------
+    {
+        cat:"W4",
+        q:"Której własności nie trzeba dowodzić dla poprawności algorytmu?",
+        options:[
+            "symetrii danych",
+            "częściowej poprawności",
+            "określoności",
+            "stopu"
+        ],
+        correct:0
+    },
+    {
+        cat:"W4",
+        q:"Warunek opisujący poprawne dane wejściowe to:",
+        options:[
+            "warunek rozpoczęcia",
+            "warunek początkowy",
+            "warunek końcowy",
+            "warunek określoności"
+        ],
+        correct:1
+    },
+    {
+        cat:"W4",
+        q:"Własność mówiąca, że operacje są dobrze określone:",
+        options:[
+            "własność początkowa",
+            "własność określoności",
+            "własność stopu",
+            "własność poprawności"
+        ],
+        correct:1
+    },
+    {
+        cat:"W4",
+        q:"Metoda dowodu stopu przez policzenie iteracji pętli:",
+        options:[
+            "metoda liczników iteracji",
+            "metoda malejących wielkości",
+            "metoda niezmienników",
+            "żadna"
+        ],
+        correct:0
+    },
+    {
+        cat:"W4",
+        q:"Operacje zagrażające określoności:",
+        options:[
+            "logarytmowanie, mnożenie, dodawanie",
+            "mnożenie, dzielenie, pierwiastkowanie",
+            "pierwiastek, dzielenie, logarytm",
+            "dodawanie, odejmowanie, mnożenie"
+        ],
+        correct:2
+    },
+    {
+        cat:"W4",
+        q:"Dowód częściowej poprawności metodą niezmienników polega na:",
+        options:[
+            "indukcji względem iteracji",
+            "sprawdzaniu wybranych miejsc",
+            "porównaniu wyników",
+            "żadne z powyższych"
+        ],
+        correct:0
+    },
+    {
+        cat:"W4",
+        q:"Program zamiast sumy policzył iloczyn. Nie sprawdzono:",
+        options:[
+            "częściowej poprawności",
+            "stopu",
+            "określoności",
+            "żadnej"
+        ],
+        correct:0
+    },
+    {
+        cat:"W4",
+        q:"Program próbował liczyć pierwiastek z liczby ujemnej. Nie sprawdzono:",
+        options:[
+            "częściowej poprawności",
+            "stopu",
+            "określoności",
+            "żadnej"
+        ],
+        correct:2
+    },
+    {
+        cat:"W4",
+        q:"Program się zawiesił przy obliczaniu sumy. Nie sprawdzono:",
+        options:[
+            "częściowej poprawności",
+            "stopu",
+            "określoności",
+            "żadnej"
+        ],
+        correct:1
+    }
+
+
+];
+
+
+    let currentIdx = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    
+    // Zmienne do zliczania punktów w sekcjach
+    let scores = { w1:0, w2:0, w3:0, w4:0 };
+
+    const qText = document.getElementById("question-text");
+    const catLabel = document.getElementById("category-label");
+    const optionsContainer = document.getElementById("options-container");
+    const nextBtn = document.getElementById("next-btn");
+    const progressFill = document.getElementById("progress");
+    const counterDiv = document.getElementById("counter");
+    const correctDiv = document.getElementById("correct-count");
+    const wrongDiv = document.getElementById("wrong-count");
+
+    function renderQuestion() {
+        if(currentIdx >= questions.length) {
+            showResults();
+            return;
+        }
+
+        const q = questions[currentIdx];
+        qText.innerText = q.q;
+        catLabel.innerText = q.cat;
+        
+        counterDiv.innerText = `${currentIdx + 1} / ${questions.length}`;
+        let progressPct = (currentIdx / questions.length) * 100;
+        progressFill.style.width = `${progressPct}%`;
+
+        optionsContainer.innerHTML = "";
+        nextBtn.style.display = "none";
+
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            
+            const letter = String.fromCharCode(65 + idx); // A, B, C...
+            btn.innerHTML = `<span class="option-letter">${letter}.</span> ${opt}`;
+            
+            btn.onclick = () => checkAnswer(btn, idx, q.correct);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedBtn, selectedIdx, correctIdx) {
+        // Zablokuj wszystkie
+        const allBtns = optionsContainer.querySelectorAll(".option-btn");
+        allBtns.forEach(btn => btn.classList.add("disabled"));
+
+        if (selectedIdx === correctIdx) {
+            selectedBtn.classList.add("correct");
+            correctCount++;
+            correctDiv.innerText = correctCount;
+            // Zliczanie do sekcji
+            if(currentIdx < 9) scores.w1++;
+            else if(currentIdx < 18) scores.w2++;
+            else if(currentIdx < 27) scores.w3++;
+            else scores.w4++;
+        } else {
+            selectedBtn.classList.add("wrong");
+            // Pokaż poprawną
+            allBtns[correctIdx].classList.add("correct");
+            // Usuń klasę disabled z poprawnej żeby było widać kolor wyraźnie
+            allBtns[correctIdx].classList.remove("disabled");
+            wrongCount++;
+            wrongDiv.innerText = wrongCount;
+        }
+
+        nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        renderQuestion();
+    }
+
+    function showResults() {
+        document.getElementById("quiz-container").style.display = "none";
+        const resScreen = document.getElementById("results-screen");
+        resScreen.style.display = "block";
+        
+        const details = document.getElementById("results-details");
+        
+        const checkPass = (score) => score >= 3 ? "<span class='pass'>ZALICZONE</span>" : "<span class='fail'>NIEZALICZONE</span>";
+
+        details.innerHTML = `
+            <div class="result-item">Efekt W1 (Złożoność): ${scores.w1}/9 - ${checkPass(scores.w1)}</div>
+            <div class="result-item">Efekt W2 (Struktury): ${scores.w2}/9 - ${checkPass(scores.w2)}</div>
+            <div class="result-item">Efekt W3 (Algorytmy): ${scores.w3}/9 - ${checkPass(scores.w3)}</div>
+            <div class="result-item">Efekt W4 (Poprawność): ${scores.w4}/9 - ${checkPass(scores.w4)}</div>
+            <br>
+            <div class="result-item">Łączny wynik: <b>${correctCount}</b> / 36</div>
+        `;
+    }
+
+    // Start
+    renderQuestion();
+
+</script>
+
+</body>
+</html>
